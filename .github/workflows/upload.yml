@@ -1,0 +1,29 @@
+name: YouTube upload
+
+on:
+  schedule:
+    - cron: "17 4 * * *"   # 09:17 Almaty
+    - cron: "17 14 * * *"  # 19:17 Almaty (backup run)
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only show what would be uploaded"
+        type: boolean
+        default: false
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Upload due videos
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+        run: python uploader.py
