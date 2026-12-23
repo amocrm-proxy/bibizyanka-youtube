@@ -17,7 +17,7 @@ import uuid
 TZ = dt.timezone(dt.timedelta(hours=5))  # Asia/Almaty
 WINDOW_HOURS = int(os.environ.get("WINDOW_HOURS", "72"))
 MIN_LEAD_MIN = 20  # YouTube needs publishAt in the future
-PLAN_ID = os.environ.get("PLAN_DRIVE_ID", "1hE2-O6C_49DOctUNRhbs87soe7hRsR4U")
+PLAN_ID = os.environ.get("PLAN_DRIVE_ID", "")  # empty = plan.json from this repo (main source)
 DRY = os.environ.get("DRY_RUN") == "1"
 API = "https://www.googleapis.com/youtube/v3"
 
@@ -43,6 +43,9 @@ def drive_url(fid):
 
 
 def load_plan():
+    if not PLAN_ID:
+        print("plan: repo plan.json")
+        return json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "plan.json"), encoding="utf-8"))
     try:
         raw = http(drive_url(PLAN_ID))
         plan = json.loads(raw)
